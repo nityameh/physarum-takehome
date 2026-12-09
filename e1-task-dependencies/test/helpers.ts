@@ -9,9 +9,11 @@ import type { FinishOn, PlanTaskRow, TaskFinishedEvent } from '../src/types';
 export const OWNER = 'user-alice';
 export const REPO = 'org/orders-service';
 
-/** A fresh, isolated world: store, fake launcher, manual clock and task-status table. */
-export function makeWorld() {
-  const store = new InMemoryPlanStore();
+/**
+ * A fresh, isolated world: store, fake launcher, manual clock and task-status table.
+ * Pass a store to control timing, e.g. one that yields between operations.
+ */
+export function makeWorld(store: InMemoryPlanStore = new InMemoryPlanStore()) {
   const launcher = new FakeLauncher();
   const clock = new ManualClock();
   const taskStatus = new FakeTaskStatus();
