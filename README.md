@@ -14,7 +14,7 @@ Each folder holds one answer.
 
 | Question | Folder | Kind | Pull request |
 |---|---|---|---|
-| U1, U2, U3: understand the platforms | [`update-1-understand/`](update-1-understand/) | Write-up + PDF | _this PR_ |
+| U1, U2, U3: understand the platforms | [`update-1-understand/`](update-1-understand/) | Write-up + PDF | [#3](https://github.com/nityameh/physarum-takehome/pull/3) |
 | **E1: run tasks one after another, with dependencies** | [`e1-task-dependencies/`](e1-task-dependencies/) | Code + 63 tests + demo | [#1](https://github.com/nityameh/physarum-takehome/pull/1) (merged) |
 | E5: ask a human before a risky action | `e5-human-approval/` | Code + tests | _planned_ |
 | D2: quality gates for human and agent code | `d2-quality-gates/` | Code + tests | _planned_ |
