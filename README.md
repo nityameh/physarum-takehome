@@ -13,7 +13,7 @@ Nothing here modifies those repositories. Each folder is a standalone implementa
 | Question | Folder | Kind | Pull request |
 |---|---|---|---|
 | U1, U2, U3: understand the platforms | `update-1-understand/` | Write-up | _added with Update 1_ |
-| **E1: run tasks one after another, with dependencies** | [`e1-task-dependencies/`](e1-task-dependencies/) | Code + tests | _see PRs_ |
+| **E1: run tasks one after another, with dependencies** | [`e1-task-dependencies/`](e1-task-dependencies/) | Code + 63 tests + demo | _see PRs_ |
 | E5: ask a human before a risky action | `e5-human-approval/` | Code + tests | _planned_ |
 | D2: quality gates for human and agent code | `d2-quality-gates/` | Code + tests | _planned_ |
 | J1: judge the AI's dependency design | `j1-judge-dependency-design/` | Code + tests | _planned_ |
