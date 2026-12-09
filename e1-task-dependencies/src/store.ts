@@ -17,7 +17,7 @@
  * once" possible without locks.
  */
 
-import type { PlanRecord, PlanTaskRow, RowStatus } from './types';
+import type { PlanRecord, PlanTaskRow, PullRequestState, RowStatus } from './types';
 import { TERMINAL_ROW_STATUSES } from './types';
 
 /** A patch for `updateIf`. A key set to `undefined` removes that attribute (DynamoDB `REMOVE`). */
@@ -43,9 +43,26 @@ export interface PlanStore {
   listActivePlanIds(): Promise<string[]>;
   /**
    * Atomic check-and-set. Applies `patch` only if the row's current status is in
-   * `expected`. Returns true if this caller's write was applied.
+   * `expected` (and, when `condition.prState` is given, its PR state is still
+   * that value). Returns true if this caller's write was applied.
+   *
+   * The PR-state check is optimistic concurrency: a caller that DECIDED based
+   * on the PR state it read makes its write conditional on that state, so a PR
+   * event landing in between rejects the write and the caller decides again.
+   * DynamoDB: `... AND (attribute_not_exists(pr_state))` or `... AND pr_state = :p`.
    */
-  updateIf(planId: string, key: string, expected: readonly RowStatus[], patch: RowPatch): Promise<boolean>;
+  updateIf(
+    planId: string,
+    key: string,
+    expected: readonly RowStatus[],
+    patch: RowPatch,
+    condition?: RowCondition,
+  ): Promise<boolean>;
+}
+
+/** Extra conditions for `updateIf`. `prState: 'none'` means "no PR event recorded yet". */
+export interface RowCondition {
+  readonly prState?: PullRequestState | 'none';
 }
 
 /**
@@ -117,11 +134,18 @@ export class InMemoryPlanStore implements PlanStore {
       .sort();
   }
 
-  async updateIf(planId: string, key: string, expected: readonly RowStatus[], patch: RowPatch): Promise<boolean> {
+  async updateIf(
+    planId: string,
+    key: string,
+    expected: readonly RowStatus[],
+    patch: RowPatch,
+    condition: RowCondition = {},
+  ): Promise<boolean> {
     // Read, check, write: no `await` in between, so this is atomic.
     const planRows = this.rows.get(planId);
     const current = planRows?.get(key);
     if (!planRows || !current || !expected.includes(current.status)) return false;
+    if (condition.prState !== undefined && (current.prState ?? 'none') !== condition.prState) return false;
 
     const next: Record<string, unknown> = { ...current };
     for (const [field, value] of Object.entries(patch)) {

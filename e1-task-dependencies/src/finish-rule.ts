@@ -15,7 +15,7 @@
  *      dependent to build on.
  */
 
-import type { FinishOn, TaskFinishedEvent } from './types';
+import type { FinishOn, PullRequestState, TaskFinishedEvent } from './types';
 
 export type FinishVerdict =
   | { readonly verdict: 'succeeded' }
@@ -37,4 +37,27 @@ export function judgeTaskFinished(event: TaskFinishedEvent, finishOn: FinishOn):
     return { verdict: 'failed', reason: 'the build failed on the pull request' };
   }
   return finishOn === 'merged' ? { verdict: 'awaiting_merge' } : { verdict: 'succeeded' };
+}
+
+/**
+ * Combine the task's own verdict with what GitHub said about its PR. The PR
+ * fact wins, because it records a human decision:
+ *   - closed without merging → failed, whatever the task reported (abandoned);
+ *   - merged → succeeded, whatever the build said (a human accepted the code).
+ *     A red or missing build is kept as a warning rather than dropped silently.
+ * With no PR event yet, the task's own verdict stands.
+ */
+export function applyPullRequestState(
+  judged: FinishVerdict,
+  prState: PullRequestState | undefined,
+): FinishVerdict & { readonly warning?: string } {
+  if (prState === 'closed') {
+    return { verdict: 'failed', reason: 'pull request was closed without merging' };
+  }
+  if (prState === 'merged') {
+    return judged.verdict === 'failed'
+      ? { verdict: 'succeeded', warning: `was merged by a human although ${judged.reason}` }
+      : { verdict: 'succeeded' };
+  }
+  return judged;
 }

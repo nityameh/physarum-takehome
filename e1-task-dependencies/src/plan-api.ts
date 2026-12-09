@@ -142,8 +142,9 @@ export async function retryTask(deps: Deps, ownerId: string, planId: string, key
     attempt: row.attempt + 1,
     taskId: undefined,       // a late event from the old attempt now matches nothing
     failureReason: undefined,
-    // A closed PR cannot be continued: start fresh on a new branch.
-    ...(row.prClosed && { prNumber: undefined, branchName: undefined, prClosed: undefined }),
+    warning: undefined,
+    // A closed or merged PR cannot be continued: start fresh on a new branch.
+    ...(row.prState !== undefined && { prNumber: undefined, branchName: undefined, prState: undefined }),
     updatedAt: now,
   });
   if (!reset) return error(409, 'NOT_RETRYABLE', `Task "${key}" changed state; read the plan and try again.`);
@@ -212,7 +213,8 @@ async function summarize(deps: Deps, plan: PlanRecord): Promise<PlanSummary> {
       : anyBad ? 'failed' : 'succeeded';
 
   const warnings: string[] = [];
-  for (const r of rows.filter((x) => x.prClosed)) {
+  for (const r of rows.filter((x) => x.warning !== undefined)) warnings.push(`"${r.key}" ${r.warning}.`);
+  for (const r of rows.filter((x) => x.prState === 'closed')) {
     const started = [...downstreamOf(rows, r.key)]
       .filter((k) => ['releasing', 'released', 'awaiting_merge', 'succeeded'].includes(rows.find((x) => x.key === k)!.status));
     if (started.length > 0) {

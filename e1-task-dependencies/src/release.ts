@@ -60,7 +60,7 @@ export async function releaseTask(deps: Deps, plan: PlanRecord, key: string): Pr
   let mode: 'created' | 'continued';
   let base: { baseBranch?: string; mergeBranches?: readonly string[] } = {};
 
-  if (row.prNumber !== undefined && row.branchName && !row.prClosed) {
+  if (row.prNumber !== undefined && row.branchName && row.prState === undefined) {
     mode = 'continued';
     result = await safeLaunch(() => deps.launcher.continueOnPr({
       repo: plan.repo,
@@ -98,7 +98,12 @@ export async function releaseTask(deps: Deps, plan: PlanRecord, key: string): Pr
         taskId: result.taskId,
         branchName: result.branchName,
         ...base,
+        // A fresh task has a new branch and no PR yet: drop the old attempt's PR
+        // facts. A continued task keeps them, so a close recorded while it was
+        // being launched still fails it when it finishes.
+        ...(mode === 'created' && { prNumber: undefined, prState: undefined }),
         failureReason: undefined,
+        warning: undefined,
         claimedAt: undefined,
         updatedAt: settledAt,
       });
