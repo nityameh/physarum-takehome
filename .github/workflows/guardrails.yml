@@ -45,6 +45,9 @@ jobs:
         with:
           node-version: 22
           # No npm cache: a cache shared with pull_request runs could be poisoned.
+      # The workflow file itself comes from the base branch, so on the PR that adds
+      # it this job never starts. This step covers a base that has the workflow
+      # but not the gate's code.
       - name: Check the gate exists on the base branch
         id: present
         run: |

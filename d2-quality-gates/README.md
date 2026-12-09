@@ -95,7 +95,7 @@ End-to-end run (local, on this repo): I made a copy with `e1-task-dependencies/t
 
 - **Replacing a real test with a trivial one** keeps the count and may keep coverage. The ratchet is a cheap first line, not a measure of test quality. Mutation testing would be the next step.
 - **Label race:** if an approver labels and someone pushes a moment later, the `labeled` run may see the old commit. The `synchronize` run for the new commit still fails, and checks are per commit, so the merge stays blocked.
-- **Bootstrap:** on the PR that adds gate 8, the base branch has no gate yet, so it reports a notice and passes. It applies from the next PR.
+- **Bootstrap:** `pull_request_target` reads the workflow file from the base branch, so on the PR that adds gate 8 (#6) the check does not run at all. It applies from the next PR. The workflow's "gate exists on the base branch" step covers a repo that has the workflow but not yet the gate's code.
 - **Who can label:** the approval assumes agents' tokens can't add labels as an approver. ABCA's agent runs as its own GitHub identity, which is not in `approvers`.
 - **Gates must be required checks.** A red check that isn't required in branch protection is only a warning.
 - **The template has not been run in the agentic platform repo.** Its YAML shape is tested, and the commands are the repo's own `make` targets. The first checkov run will likely report existing findings, so the template fails only on new ones once a baseline is committed.
