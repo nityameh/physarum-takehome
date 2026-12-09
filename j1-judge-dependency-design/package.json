@@ -1,0 +1,25 @@
+{
+  "name": "j1-judge-dependency-design",
+  "version": "1.0.0",
+  "private": true,
+  "description": "J1: the AI's 'depends_on + scan every minute' design, implemented literally and judged by three tests against E1.",
+  "license": "MIT",
+  "scripts": {
+    "test": "jest",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "report": "tsx demo/report.ts"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.0.0",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "roots": ["<rootDir>/test"]
+  }
+}
