@@ -1,6 +1,6 @@
 import { getPlan } from '../src/plan-api';
 import { handleEvent } from '../src/reconciler';
-import { makeWorld, OWNER, REPO } from './helpers';
+import { makeWorld, OWNER, REPO, YieldingStore } from './helpers';
 
 describe('finish_on: pr_green (ABCA today)', () => {
   test('A finishes with a green PR → B starts STACKED on A\'s branch', async () => {
@@ -53,7 +53,7 @@ describe('finish_on: merged', () => {
     await handleEvent(w.deps, { type: 'pr_closed', repo: REPO, branchName: aBranch, merged: false });
 
     const rows = await w.rows(plan.plan_id);
-    expect(rows['a']).toMatchObject({ status: 'failed', prClosed: true });
+    expect(rows['a']).toMatchObject({ status: 'failed', prState: 'closed' });
     expect(rows['b']?.status).toBe('skipped');
     expect(w.launcher.started).toHaveLength(1);
   });
@@ -111,6 +111,21 @@ describe('fan-in and duplicate events', () => {
 
     expect(second).toMatchObject({ kind: 'ignored' });
     expect(w.launcher.started).toHaveLength(2); // a and b, once each
+  });
+
+  test('the same event delivered twice AT THE SAME TIME (50 interleavings): exactly one delivery is applied', async () => {
+    // Sequential duplicates are stopped by a plain status read; concurrent ones
+    // both pass that read, so only the conditional verdict write (guard 1) can stop them.
+    for (let seed = 1; seed <= 50; seed += 1) {
+      const w = makeWorld(new YieldingStore(seed));
+      const plan = await w.submit([{ key: 'a' }, { key: 'b', depends_on: ['a'] }]);
+      const event = w.finished((await w.rows(plan.plan_id))['a']!.taskId!);
+
+      const results = await Promise.all([handleEvent(w.deps, event), handleEvent(w.deps, event)]);
+
+      expect({ seed, applied: results.filter((r) => r.kind === 'applied').length }).toEqual({ seed, applied: 1 });
+      expect(w.launcher.started).toHaveLength(2); // a and b, once each
+    }
   });
 
   test('an event for a task that is not in any plan is ignored', async () => {

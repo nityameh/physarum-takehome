@@ -62,6 +62,9 @@ export interface PlanRecord {
   readonly createdAt: string;
 }
 
+/** What GitHub last reported about a task's PR. One field, so it cannot contradict itself. */
+export type PullRequestState = 'closed' | 'merged';
+
 /** One task in a plan. ABCA: `OrchestrationChildRow`. */
 export interface PlanTaskRow {
   readonly planId: string;
@@ -79,8 +82,14 @@ export interface PlanTaskRow {
   readonly branchName?: string;
   /** The task's pull request. A retry continues on it instead of starting over. */
   readonly prNumber?: number;
-  /** True once the PR was closed without merging: a retry must not continue on it. */
-  readonly prClosed?: boolean;
+  /**
+   * The last thing GitHub told us about the PR. Recorded WHATEVER the row's
+   * status, because PR events and task events arrive in any order; every later
+   * decision (the finish verdict, a retry) reads it. Undefined = no PR event yet.
+   */
+  readonly prState?: PullRequestState;
+  /** Something a human should know about an otherwise normal outcome. */
+  readonly warning?: string;
   readonly baseBranch?: string;
   readonly mergeBranches?: readonly string[];
   readonly failureReason?: string;

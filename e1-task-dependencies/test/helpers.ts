@@ -62,3 +62,26 @@ export function makeWorld(store: InMemoryPlanStore = new InMemoryPlanStore()) {
 
   return { store, launcher, clock, taskStatus, deps, submit, rows, finished, finish };
 }
+
+/**
+ * A store that pauses for a seeded number of event-loop turns before every
+ * operation, so two handlers running "at the same time" interleave differently
+ * for each seed. Each operation itself stays atomic, as in DynamoDB.
+ */
+export class YieldingStore extends InMemoryPlanStore {
+  private state: number;
+  constructor(seed: number) {
+    super();
+    this.state = seed;
+  }
+  private async pause(): Promise<void> {
+    this.state = (this.state * 1103515245 + 12345) % 2147483648; // tiny deterministic PRNG
+    for (let i = this.state % 4; i > 0; i -= 1) await new Promise<void>((resolve) => setImmediate(resolve));
+  }
+  override async getRow(...args: Parameters<InMemoryPlanStore['getRow']>) { await this.pause(); return super.getRow(...args); }
+  override async getPlan(...args: Parameters<InMemoryPlanStore['getPlan']>) { await this.pause(); return super.getPlan(...args); }
+  override async listRows(...args: Parameters<InMemoryPlanStore['listRows']>) { await this.pause(); return super.listRows(...args); }
+  override async findRowByTaskId(...args: Parameters<InMemoryPlanStore['findRowByTaskId']>) { await this.pause(); return super.findRowByTaskId(...args); }
+  override async findRowByBranch(...args: Parameters<InMemoryPlanStore['findRowByBranch']>) { await this.pause(); return super.findRowByBranch(...args); }
+  override async updateIf(...args: Parameters<InMemoryPlanStore['updateIf']>) { await this.pause(); return super.updateIf(...args); }
+}

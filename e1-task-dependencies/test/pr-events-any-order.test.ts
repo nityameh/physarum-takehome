@@ -5,9 +5,10 @@
  */
 import { getPlan, retryTask } from '../src/plan-api';
 import { handleEvent } from '../src/reconciler';
-import { InMemoryPlanStore } from '../src/store';
+import { releaseUnblocked } from '../src/release';
+import type { InMemoryPlanStore } from '../src/store';
 import type { FinishOn } from '../src/types';
-import { makeWorld, OWNER, REPO } from './helpers';
+import { makeWorld, OWNER, REPO, YieldingStore } from './helpers';
 
 const chain = [{ key: 'a' }, { key: 'b', depends_on: ['a'] }];
 
@@ -124,6 +125,31 @@ describe('PR closed after the task already failed', () => {
     expect(a.branchName).not.toBe(failedBranch);
   });
 
+  test('PR closed while a retry is WAITING to launch: the launch starts fresh, and the new task can still succeed', async () => {
+    const { w, planId, aTaskId } = await aRunning();
+    await handleEvent(w.deps, w.finished(aTaskId, { buildPassed: false })); // A failed, its PR stays open
+    const oldBranch = (await w.rows(planId))['a']!.branchName!;
+    let outage = true;
+    w.launcher.respond = () => (outage ? { kind: 'transient_error', message: '503' } : undefined);
+    await retryTask(w.deps, OWNER, planId, 'a'); // would continue on the PR, but the launch fails: A waits in `ready`
+    expect((await w.rows(planId))['a']?.status).toBe('ready');
+
+    await handleEvent(w.deps, { type: 'pr_closed', repo: REPO, branchName: oldBranch, merged: false });
+    outage = false;
+    await releaseUnblocked(w.deps, planId); // what the next reconcile or sweep does
+
+    const last = w.launcher.calls[w.launcher.calls.length - 1]!;
+    expect(last.op).toBe('create'); // fresh, not continued on the closed PR
+    const a = (await w.rows(planId))['a']!;
+    expect(a.branchName).not.toBe(oldBranch);
+    expect(a.prState).toBeUndefined(); // the old PR's "closed" must not stick to the new task
+
+    await handleEvent(w.deps, w.finished(a.taskId!)); // the new task finishes green
+    const rows = await w.rows(planId);
+    expect(rows['a']?.status).toBe('succeeded');
+    expect(rows['b']?.status).toBe('released');
+  });
+
   test('a close event for the OLD attempt\'s branch, arriving after the fresh retry, is ignored', async () => {
     const { w, planId, aTaskId } = await aRunning();
     await handleEvent(w.deps, w.finished(aTaskId, { buildPassed: false }));
@@ -138,26 +164,3 @@ describe('PR closed after the task already failed', () => {
     expect((await w.rows(planId))['a']?.status).toBe('released');
   });
 });
-
-/**
- * A store that pauses for a seeded number of event-loop turns before every
- * operation, so two handlers running "at the same time" interleave differently
- * for each seed. Each operation itself stays atomic, as in DynamoDB.
- */
-class YieldingStore extends InMemoryPlanStore {
-  private state: number;
-  constructor(seed: number) {
-    super();
-    this.state = seed;
-  }
-  private async pause(): Promise<void> {
-    this.state = (this.state * 1103515245 + 12345) % 2147483648; // tiny deterministic PRNG
-    for (let i = this.state % 4; i > 0; i -= 1) await new Promise<void>((resolve) => setImmediate(resolve));
-  }
-  override async getRow(...args: Parameters<InMemoryPlanStore['getRow']>) { await this.pause(); return super.getRow(...args); }
-  override async getPlan(...args: Parameters<InMemoryPlanStore['getPlan']>) { await this.pause(); return super.getPlan(...args); }
-  override async listRows(...args: Parameters<InMemoryPlanStore['listRows']>) { await this.pause(); return super.listRows(...args); }
-  override async findRowByTaskId(...args: Parameters<InMemoryPlanStore['findRowByTaskId']>) { await this.pause(); return super.findRowByTaskId(...args); }
-  override async findRowByBranch(...args: Parameters<InMemoryPlanStore['findRowByBranch']>) { await this.pause(); return super.findRowByBranch(...args); }
-  override async updateIf(...args: Parameters<InMemoryPlanStore['updateIf']>) { await this.pause(); return super.updateIf(...args); }
-}
