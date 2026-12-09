@@ -20,10 +20,10 @@ type Name = SchedulerUnderTest['name'];
 
 const KNOWN_FAILURES: Record<Name, ReadonlySet<string>> = {
   naive: new Set(['1', '2a', '2b', '2c', '2d', '3a', '3b', '3c']),
-  // 2c is a real hole in E1 on main: a "PR closed" event that arrives while A
-  // is still `released` is ignored, and a later scan then counts A as green.
-  // Fixed on branch fix/e1-pr-events-any-order; flip this when it merges.
-  e1: new Set(['2c']),
+  // Was ['2c'] until PR #4: a "PR closed" event that arrived while A was still
+  // `released` was ignored, so a later scan counted A as green and started B.
+  // These tests found it; PR #4 fixed it; this list going red proved the fix.
+  e1: new Set(),
 };
 
 const SCHEDULERS: readonly [Name, () => SchedulerUnderTest][] = [
@@ -137,9 +137,10 @@ describe('naive: the failures, measured', () => {
   });
 });
 
-describe('e1: the one known failure, measured', () => {
-  test('2c on main: the PR-closed event is ignored while A is running, so the next scan starts B on rejected code', async () => {
+describe('e1: the hole these tests found, now closed (PR #4)', () => {
+  test('2c: a PR closed while A is still running is remembered, so the next scan fails A and skips B with a reason', async () => {
     const seen = await completedButNotFinished(e1Scheduler('pr_green'), { status: 'COMPLETED', buildPassed: true }, { closePrUnmerged: true });
-    expect(seen).toMatchObject({ aStatus: 'succeeded', bStarts: 1, bStatus: 'released' });
+    // Before PR #4: { aStatus: 'succeeded', bStarts: 1, bStatus: 'released' }.
+    expect(seen).toMatchObject({ aStatus: 'failed', bStarts: 0, bStatus: 'skipped', bReason: 'not started: dependency "a" failed' });
   });
 });

@@ -68,7 +68,7 @@ function bad(o: { accepted: boolean; planAfterScans?: string }) {
 }
 
 async function main() {
-  console.log('| # | Scenario | Correct behaviour | AI design (naive) | E1 (main) |');
+  console.log('| # | Scenario | Correct behaviour | AI design (naive) | E1 |');
   console.log('|---|---|---|---|---|');
   for (const row of rows) {
     const naive = await row.observe(naiveScheduler());
