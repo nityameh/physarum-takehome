@@ -18,7 +18,7 @@ Each folder holds one answer.
 | **E1: run tasks one after another, with dependencies** | [`e1-task-dependencies/`](e1-task-dependencies/) | Code + 63 tests + demo | [#1](https://github.com/nityameh/physarum-takehome/pull/1) (merged) |
 | E5: ask a human before a risky action | `e5-human-approval/` | Code + tests | _planned_ |
 | D2: quality gates for human and agent code | `d2-quality-gates/` | Code + tests | _planned_ |
-| J1: judge the AI's dependency design | `j1-judge-dependency-design/` | Code + tests | _planned_ |
+| **J1: judge the AI's dependency design** | [`j1-judge-dependency-design/`](j1-judge-dependency-design/) | Naive design + 3 tests run against it and E1 + report | _this PR_ |
 | J3 + reflection | `update-3-judge/` | Write-up | _planned_ |
 
 ## How each implementation maps to the real repos
@@ -30,7 +30,7 @@ Standalone code runs here; it would run there. Each implementation copies the re
 | **E1** task dependencies | ABCA `681770d5` | The orchestration engine: graph table, stream reconciler, conditional claim, stranded sweep | A new plan API next to `create-task.ts`, routes in `constructs/task-api.ts`, and the orchestration handlers below |
 | **E5** human approval | ABCA + agentic platform | ABCA's approval gates (Cedar soft-deny → approval row → approve API). The agentic platform has no approval step today. | ABCA: `agent/src/hooks.py`, `cdk/src/handlers/approve-task.ts`. Platform: its tool-calling chat agent. _Details added with the E5 PR._ |
 | **D2** quality gates | _added with the D2 PR_ | | |
-| **J1** dependency-design judge | _added with the J1 PR_ | | |
+| **J1** dependency-design judge | ABCA `681770d5` | The same engine as E1, judged: event-driven reconciler vs a scan-only design | No new plug-in point. It runs the AI's design and E1 side by side; see [`j1-judge-dependency-design/README.md` §7](j1-judge-dependency-design/README.md#7-mapping-to-abca-commit-681770d5) |
 
 ### E1, file by file
 
