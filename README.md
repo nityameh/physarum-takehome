@@ -17,8 +17,8 @@ Each folder holds one answer.
 | U1, U2, U3: understand the platforms | `update-1-understand/` | Write-up | _added with Update 1_ |
 | **E1: run tasks one after another, with dependencies** | [`e1-task-dependencies/`](e1-task-dependencies/) | Code + 79 tests + demo | [#1](https://github.com/nityameh/physarum-takehome/pull/1) (merged) |
 | E5: ask a human before a risky action | `e5-human-approval/` | Code + tests | _planned_ |
-| D2: quality gates for human and agent code | `d2-quality-gates/` | Code + tests | _planned_ |
-| **J1: judge the AI's dependency design** | [`j1-judge-dependency-design/`](j1-judge-dependency-design/) | Naive design + 3 tests run against it and E1 + report | _this PR_ |
+| **D2: quality gates for human and agent code** | [`d2-quality-gates/`](d2-quality-gates/) | 2 CI gates + agentic-platform CI template + 78 tests | [#6](https://github.com/nityameh/physarum-takehome/pull/6) |
+| **J1: judge the AI's dependency design** | [`j1-judge-dependency-design/`](j1-judge-dependency-design/) | Naive design + 3 tests run against it and E1 + report | [#5](https://github.com/nityameh/physarum-takehome/pull/5) (merged) |
 | J3 + reflection | `update-3-judge/` | Write-up | _planned_ |
 
 ## How each implementation maps to the real repos
@@ -29,7 +29,7 @@ Standalone code runs here; it would run there. Each implementation copies the re
 |---|---|---|---|
 | **E1** task dependencies | ABCA `681770d5` | The orchestration engine: graph table, stream reconciler, conditional claim, stranded sweep | A new plan API next to `create-task.ts`, routes in `constructs/task-api.ts`, and the orchestration handlers below |
 | **E5** human approval | ABCA + agentic platform | ABCA's approval gates (Cedar soft-deny → approval row → approve API). The agentic platform has no approval step today. | ABCA: `agent/src/hooks.py`, `cdk/src/handlers/approve-task.ts`. Platform: its tool-calling chat agent. _Details added with the E5 PR._ |
-| **D2** quality gates | _added with the D2 PR_ | | |
+| **D2** quality gates | ABCA `681770d5` + agentic platform `d94cc2fe` | Merge gates: ABCA's CODEOWNERS, Mergify and `auto-approve.yml`; the agentic platform's missing PR pipeline | The guardrail gate and the test ratchet run here as [`guardrails.yml`](.github/workflows/guardrails.yml) and [`test-ratchet.yml`](.github/workflows/test-ratchet.yml); the PR pipeline template becomes the agentic platform's `.github/workflows/ci.yml`. See [`d2-quality-gates/README.md` §7](d2-quality-gates/README.md#7-mapping-to-the-real-repos) |
 | **J1** dependency-design judge | ABCA `681770d5` | The same engine as E1, judged: event-driven reconciler vs a scan-only design | No new plug-in point. It runs the AI's design and E1 side by side; see [`j1-judge-dependency-design/README.md` §7](j1-judge-dependency-design/README.md#7-mapping-to-abca-commit-681770d5) |
 
 ### E1, file by file
