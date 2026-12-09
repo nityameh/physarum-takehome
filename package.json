@@ -6,7 +6,8 @@
   "workspaces": [
     "e1-task-dependencies",
     "j1-judge-dependency-design",
-    "d2-quality-gates"
+    "d2-quality-gates",
+    "p2-run-tracing"
   ],
   "scripts": {
     "test": "node scripts/each-workspace.mjs test",
