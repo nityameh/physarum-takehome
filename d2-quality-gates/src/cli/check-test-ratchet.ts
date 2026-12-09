@@ -1,5 +1,5 @@
 /**
- * Gate 9 entry point.
+ * Test ratchet entry point.
  *
  *   tsx src/cli/check-test-ratchet.ts <base-report.json> <head-report.json>
  *

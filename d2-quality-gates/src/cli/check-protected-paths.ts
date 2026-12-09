@@ -1,5 +1,5 @@
 /**
- * Gate 8 entry point. Runs in .github/workflows/guardrails.yml on
+ * Guardrail gate entry point. Runs in .github/workflows/guardrails.yml on
  * `pull_request_target`, from the BASE branch's checkout: the PR's own code
  * never runs here, so a PR cannot change the rule that judges it.
  */

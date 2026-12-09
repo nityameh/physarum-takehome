@@ -13,7 +13,7 @@ const load = (path: string) => parse(readFileSync(join(repoRoot, path), 'utf8'))
 type Step = { uses?: string; run?: string; with?: Record<string, unknown> };
 const stepsOf = (wf: { jobs: Record<string, { steps: Step[] }> }) => Object.values(wf.jobs).flatMap((j) => j.steps);
 
-describe('guardrails.yml (gate 8)', () => {
+describe('guardrails.yml (guardrail gate)', () => {
   const wf = load('.github/workflows/guardrails.yml');
 
   test('runs on pull_request_target only, so the base branch judges the PR', () => {
@@ -41,7 +41,7 @@ describe('guardrails.yml (gate 8)', () => {
   });
 });
 
-describe('test-ratchet.yml (gate 9)', () => {
+describe('test-ratchet.yml (test ratchet)', () => {
   const wf = load('.github/workflows/test-ratchet.yml');
 
   test('runs on pull_request (read-only token: it runs the PR code) and re-runs on label changes', () => {
@@ -56,7 +56,7 @@ describe('test-ratchet.yml (gate 9)', () => {
   });
 });
 
-describe('templates/agentic-platform-ci.yml (item 1)', () => {
+describe('templates/agentic-platform-ci.yml (PR pipeline template)', () => {
   const wf = load('d2-quality-gates/templates/agentic-platform-ci.yml');
   const runs = (job: string) => wf.jobs[job].steps.map((s: Step) => s.run ?? '').join('\n');
 

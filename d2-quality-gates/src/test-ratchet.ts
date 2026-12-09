@@ -1,5 +1,5 @@
 /**
- * Gate 9: a pull request must not make the test suite weaker.
+ * Test ratchet: a pull request must not make the test suite weaker.
  *
  * The cheapest way for an agent to turn a red build green is to delete,
  * skip or empty the failing test. The build check then passes, and the

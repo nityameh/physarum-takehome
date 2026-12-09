@@ -1,5 +1,5 @@
 /**
- * Gate 8: an agent must not change its own guardrails without a human.
+ * Guardrail gate: an agent must not change its own guardrails without a human.
  *
  * "Guardrails" are the files that tell an agent how to behave (AGENTS.md,
  * CLAUDE.md, .claude/) and the files that check it (CI workflows, scanner

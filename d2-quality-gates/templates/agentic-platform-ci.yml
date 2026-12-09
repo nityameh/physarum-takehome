@@ -1,4 +1,4 @@
-# D2, item 1: the pull-request pipeline the agentic platform is missing.
+# D2, PR pipeline: the pull-request pipeline the agentic platform is missing.
 #
 # Proposed as .github/workflows/ci.yml in aws-samples/sample-agentic-platform
 # at d94cc2fe. Today that repo's only workflow (ecr-push.yml) runs on

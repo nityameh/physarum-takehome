@@ -1,4 +1,4 @@
-# D2, gate 8: an agent pull request must not change its own guardrails
+# D2, guardrail gate: an agent pull request must not change its own guardrails
 # (AGENTS.md, CLAUDE.md, CI workflows, scanner config, this gate) unless a
 # human approver adds the `guardrails-approved` label.
 #

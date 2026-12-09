@@ -1,9 +1,9 @@
-# D2, gate 9: a pull request must not make the test suite weaker (fewer
+# D2, test ratchet: a pull request must not make the test suite weaker (fewer
 # tests, more skipped tests, or lower line coverage) unless a human
 # approver adds the `test-removal-approved` label.
 #
 # This runs on pull_request, so it uses the PR's copy of this file and of
-# the gate's code. That is safe only because gate 8 (guardrails.yml, which
+# the gate's code. That is safe only because the guardrail gate (guardrails.yml, which
 # runs from the base branch) blocks any agent PR that edits them.
 name: test-ratchet
 
