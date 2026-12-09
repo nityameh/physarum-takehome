@@ -1,0 +1,58 @@
+# D2, gate 9: a pull request must not make the test suite weaker (fewer
+# tests, more skipped tests, or lower line coverage) unless a human
+# approver adds the `test-removal-approved` label.
+#
+# This runs on pull_request, so it uses the PR's copy of this file and of
+# the gate's code. That is safe only because gate 8 (guardrails.yml, which
+# runs from the base branch) blocks any agent PR that edits them.
+name: test-ratchet
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: test-ratchet-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ratchet:
+    name: Test ratchet
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: read        # label history for the approval
+      pull-requests: read
+    steps:
+      - name: Check out the PR
+        uses: actions/checkout@v4
+        with:
+          path: head
+          persist-credentials: false
+      - name: Check out the base branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+        working-directory: head
+      - run: npm ci --ignore-scripts
+        working-directory: base
+      - name: Test report, base branch
+        working-directory: head
+        run: npm run gate:test-report -w d2-quality-gates -- "$GITHUB_WORKSPACE/base" "$RUNNER_TEMP/base.json"
+      - name: Test report, this PR
+        working-directory: head
+        run: npm run gate:test-report -w d2-quality-gates -- "$GITHUB_WORKSPACE/head" "$RUNNER_TEMP/head.json"
+      - name: Compare
+        working-directory: head
+        run: npm run gate:test-ratchet -w d2-quality-gates -- "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/head.json"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

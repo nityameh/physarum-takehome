@@ -5,7 +5,8 @@
   "license": "MIT",
   "workspaces": [
     "e1-task-dependencies",
-    "j1-judge-dependency-design"
+    "j1-judge-dependency-design",
+    "d2-quality-gates"
   ],
   "scripts": {
     "test": "node scripts/each-workspace.mjs test",

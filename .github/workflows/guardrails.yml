@@ -1,0 +1,62 @@
+# D2, gate 8: an agent pull request must not change its own guardrails
+# (AGENTS.md, CLAUDE.md, CI workflows, scanner config, this gate) unless a
+# human approver adds the `guardrails-approved` label.
+#
+# Why pull_request_target: this event runs the workflow and the code of the
+# BASE branch, never the PR's. A PR that edits this file, or the gate's code,
+# is judged by the version already on main. The job only reads PR metadata
+# through the API; it never checks out or runs the PR's code. Checking out
+# the PR head here would hand a write-scoped token to untrusted code.
+#
+# Why `labeled`/`unlabeled`: the approval is a label (see src/approval.ts),
+# and adding it must re-run the check. ABCA's auto-approve.yml uses the
+# same trigger for the same reason.
+#
+# No `if:` filter on unrelated labels: a skipped run reports "skipped" on the
+# commit, and GitHub counts a skipped required check as passing. Re-running
+# is cheap; a false green is not.
+name: guardrails
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: guardrails-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  protected-paths:
+    name: Protected guardrail files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read          # label history: who added the approval label
+      pull-requests: write  # remove a stale approval label after a push
+    steps:
+      # No `ref:` → the base branch. Do not add `ref: ${{ github.event.pull_request.head.sha }}`.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          # No npm cache: a cache shared with pull_request runs could be poisoned.
+      - name: Check the gate exists on the base branch
+        id: present
+        run: |
+          if [ -f d2-quality-gates/src/cli/check-protected-paths.ts ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::The gate is not on the base branch yet (it arrives with this PR); nothing to run."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.present.outputs.present == 'true'
+        run: npm ci --ignore-scripts
+      - if: steps.present.outputs.present == 'true'
+        run: npm run gate:protected-paths -w d2-quality-gates
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

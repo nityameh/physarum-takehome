@@ -1,0 +1,28 @@
+{
+  "protectedPaths": [
+    ".github/**",
+    "AGENTS.md",
+    "**/AGENTS.md",
+    "CLAUDE.md",
+    "**/CLAUDE.md",
+    ".claude/**",
+    ".mcp.json",
+    ".semgrep/**",
+    ".gitleaks.toml",
+    ".gitleaksignore",
+    "**/osv-scanner.toml",
+    ".pre-commit-config.yaml",
+    ".mergify.yml",
+    "d2-quality-gates/src/**",
+    "d2-quality-gates/gates.config.json"
+  ],
+  "agent": {
+    "branchPrefixes": ["bgagent/"],
+    "labels": ["agent"],
+    "authors": ["abca-agent[bot]"]
+  },
+  "approvers": ["nityameh"],
+  "guardrailApprovalLabel": "guardrails-approved",
+  "testRemovalApprovalLabel": "test-removal-approved",
+  "coverageTolerancePct": 0.5
+}
