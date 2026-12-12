@@ -16,7 +16,7 @@ Each folder holds one answer.
 |---|---|---|---|
 | U1, U2, U3: understand the platforms | `update-1-understand/` | Write-up | _added with Update 1_ |
 | **E1: run tasks one after another, with dependencies** | [`e1-task-dependencies/`](e1-task-dependencies/) | Code + 79 tests + demo | [#1](https://github.com/nityameh/physarum-takehome/pull/1) (merged) |
-| **E5: ask a human before a risky action** | [`e5-approval-demo/`](e5-approval-demo/) | Python + PostgreSQL code + 22 tests + demo | _this PR_ |
+| **E5: ask a human before a risky action** | [`e5-approval-demo/`](e5-approval-demo/) | Python + PostgreSQL code + 22 tests + demo | [#8](https://github.com/nityameh/physarum-takehome/pull/8) |
 | **D2: quality gates for human and agent code** | [`d2-quality-gates/`](d2-quality-gates/) | 2 CI gates + agentic-platform CI template + 78 tests | [#6](https://github.com/nityameh/physarum-takehome/pull/6) |
 | **P2: see one request across services (ABCA)** | [`p2-run-tracing/`](p2-run-tracing/) | Code + 43 tests + demo | [#7](https://github.com/nityameh/physarum-takehome/pull/7) |
 | **J1: judge the AI's dependency design** | [`j1-judge-dependency-design/`](j1-judge-dependency-design/) | Naive design + 3 tests run against it and E1 + report | [#5](https://github.com/nityameh/physarum-takehome/pull/5) (merged) |
