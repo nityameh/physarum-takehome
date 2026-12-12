@@ -1,0 +1,25 @@
+{
+  "name": "p2-run-tracing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "P2: see one ABCA task across every hop, find it from a user and a time, and replay it without side effects.",
+  "license": "MIT",
+  "scripts": {
+    "test": "jest",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "demo": "tsx demo/run-demo.ts"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.0.0",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "roots": ["<rootDir>/test"]
+  }
+}

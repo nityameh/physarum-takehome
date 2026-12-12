@@ -1,5 +1,5 @@
 import { selectBase } from '../src/base-branch';
-import { judgeTaskFinished } from '../src/finish-rule';
+import { applyPullRequestState, judgeTaskFinished } from '../src/finish-rule';
 import type { PlanTaskRow, TaskFinishedEvent } from '../src/types';
 
 const event = (overrides: Partial<TaskFinishedEvent> = {}): TaskFinishedEvent => ({
@@ -37,6 +37,28 @@ describe('judgeTaskFinished: what "finished" means', () => {
 const row = (key: string, branchName?: string): PlanTaskRow => ({
   planId: 'p', key, description: key, dependsOn: [], status: 'succeeded', attempt: 0, updatedAt: '',
   ...(branchName !== undefined && { branchName }),
+});
+
+describe('applyPullRequestState: what GitHub said overrides what the task said', () => {
+  test('no PR event yet → the task\'s own verdict stands', () => {
+    expect(applyPullRequestState({ verdict: 'awaiting_merge' }, undefined)).toEqual({ verdict: 'awaiting_merge' });
+  });
+
+  test('PR closed without merging → failed, even if the task reported a green build', () => {
+    expect(applyPullRequestState({ verdict: 'succeeded' }, 'closed')).toMatchObject({ verdict: 'failed' });
+  });
+
+  test('PR merged → succeeded with no warning when the task was green', () => {
+    expect(applyPullRequestState({ verdict: 'awaiting_merge' }, 'merged')).toEqual({ verdict: 'succeeded' });
+  });
+
+  test('PR merged → succeeded, but a red build is kept as a warning, not dropped', () => {
+    const judged = judgeTaskFinished(event({ buildPassed: false }), 'merged');
+    expect(applyPullRequestState(judged, 'merged')).toEqual({
+      verdict: 'succeeded',
+      warning: 'was merged by a human although the build failed on the pull request',
+    });
+  });
 });
 
 describe('selectBase: where a dependent starts', () => {

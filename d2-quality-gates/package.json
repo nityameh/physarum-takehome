@@ -1,0 +1,28 @@
+{
+  "name": "d2-quality-gates",
+  "version": "1.0.0",
+  "private": true,
+  "description": "D2: merge gates for agent pull requests: protected guardrail files and a test ratchet.",
+  "license": "MIT",
+  "scripts": {
+    "test": "jest",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "gate:protected-paths": "tsx src/cli/check-protected-paths.ts",
+    "gate:test-report": "tsx src/cli/test-report.ts",
+    "gate:test-ratchet": "tsx src/cli/check-test-ratchet.ts"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.0.0",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "yaml": "^2.6.0"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "roots": ["<rootDir>/test"]
+  }
+}
