@@ -16,7 +16,7 @@ Each folder holds one answer.
 |---|---|---|---|
 | U1, U2, U3: understand the platforms | `update-1-understand/` | Write-up | _added with Update 1_ |
 | **E1: run tasks one after another, with dependencies** | [`e1-task-dependencies/`](e1-task-dependencies/) | Code + 79 tests + demo | [#1](https://github.com/nityameh/physarum-takehome/pull/1) (merged) |
-| E5: ask a human before a risky action | `e5-human-approval/` | Code + tests | _planned_ |
+| **E5: ask a human before a risky action** | [`e5-approval-demo/`](e5-approval-demo/) | Python + PostgreSQL code + 22 tests + demo | _this PR_ |
 | **D2: quality gates for human and agent code** | [`d2-quality-gates/`](d2-quality-gates/) | 2 CI gates + agentic-platform CI template + 78 tests | [#6](https://github.com/nityameh/physarum-takehome/pull/6) |
 | **P2: see one request across services (ABCA)** | [`p2-run-tracing/`](p2-run-tracing/) | Code + 43 tests + demo | [#7](https://github.com/nityameh/physarum-takehome/pull/7) |
 | **J1: judge the AI's dependency design** | [`j1-judge-dependency-design/`](j1-judge-dependency-design/) | Naive design + 3 tests run against it and E1 + report | [#5](https://github.com/nityameh/physarum-takehome/pull/5) (merged) |
@@ -29,7 +29,7 @@ Standalone code runs here; it would run there. Each implementation copies the re
 | Implementation | Real repo | Part it corresponds to | Where it would plug in |
 |---|---|---|---|
 | **E1** task dependencies | ABCA `681770d5` | The orchestration engine: graph table, stream reconciler, conditional claim, stranded sweep | A new plan API next to `create-task.ts`, routes in `constructs/task-api.ts`, and the orchestration handlers below |
-| **E5** human approval | ABCA + agentic platform | ABCA's approval gates (Cedar soft-deny → approval row → approve API). The agentic platform has no approval step today. | ABCA: `agent/src/hooks.py`, `cdk/src/handlers/approve-task.ts`. Platform: its tool-calling chat agent. _Details added with the E5 PR._ |
+| **E5** human approval | Agentic platform `d94cc2fe` (code); ABCA `681770d5` (proposed changes in the write-up) | The platform has no approval step and its chat agent is an in-memory singleton. The code adds a refund agent whose risky tool only creates a proposal; a person approves the exact payload by its hash; an executor runs it once. | A new `service/approval_gateway/` next to the memory gateway, a gated tool in `tool/`, and a stateless agent controller with a version check on `session_context`; see [`e5-approval-demo/FIT.md`](e5-approval-demo/FIT.md) and [`docs/IMPLEMENTATION.md`](e5-approval-demo/docs/IMPLEMENTATION.md) |
 | **D2** quality gates | ABCA `681770d5` + agentic platform `d94cc2fe` | Merge gates: ABCA's CODEOWNERS, Mergify and `auto-approve.yml`; the agentic platform's missing PR pipeline | The guardrail gate and the test ratchet run here as [`guardrails.yml`](.github/workflows/guardrails.yml) and [`test-ratchet.yml`](.github/workflows/test-ratchet.yml); the PR pipeline template becomes the agentic platform's `.github/workflows/ci.yml`. See [`d2-quality-gates/README.md` §7](d2-quality-gates/README.md#7-mapping-to-the-real-repos) |
 | **P2** request tracing and safe replay | ABCA `681770d5` | Progress events, `--trace`, `bgagent replay`: one trace id end to end, memory provenance, content-hashed versions, replay from recorded tools | `create-task-core.ts`, `EventCorrelation` in `orchestrator.ts`, `agentcore-strategy.ts`, `memory.ts`, `prompt-version.ts`, `get-task-replay.ts`; see [`p2-run-tracing/README.md` §7](p2-run-tracing/README.md#7-mapping-to-abca-commit-681770d5) |
 | **J1** dependency-design judge | ABCA `681770d5` | The same engine as E1, judged: event-driven reconciler vs a scan-only design | No new plug-in point. It runs the AI's design and E1 side by side; see [`j1-judge-dependency-design/README.md` §7](j1-judge-dependency-design/README.md#7-mapping-to-abca-commit-681770d5) |
@@ -73,3 +73,5 @@ npm test
 ```
 
 You need Node 22 or later. You don't need an AWS account: external systems sit behind small interfaces, with in-memory implementations for tests.
+
+**E5 is Python, not part of `npm test`.** It needs Python 3.11+ and PostgreSQL 16 binaries; see [`e5-approval-demo/README.md`](e5-approval-demo/README.md#run-it) (`python scripts/db.py up`, then `python -m pytest -q`).
