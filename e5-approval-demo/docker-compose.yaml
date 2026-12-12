@@ -1,0 +1,12 @@
+# Optional: same Postgres image as sample-agentic-platform's docker-compose.yaml.
+# Use instead of `python scripts/db.py up` when Docker is available, then:
+#   DATABASE_URL=postgresql+psycopg://demo:demo@localhost:5433/e5demo python scripts/db.py migrate
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: e5demo
+    ports:
+      - "5433:5432"
